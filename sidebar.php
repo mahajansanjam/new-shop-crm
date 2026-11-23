@@ -40,6 +40,11 @@ $userEmail = $_SESSION['user_email'] ?? 'admin@mahajankaryana.com';
                 <i class="fa-solid fa-user-plus text-warning"></i>
                 <span>Add New Customer</span>
             </a>
+            <a href="verify_aadhaar.php" class="nav-link-custom <?= ($currentPage === 'verify_aadhaar.php') ? 'active' : '' ?>">
+                <i class="fa-solid fa-camera-retro text-danger"></i>
+                <span>Aadhaar Live KYC</span>
+                <span class="badge bg-danger text-white rounded-pill ms-auto small" style="font-size: 0.65rem;">Camera</span>
+            </a>
 
             <div class="sidebar-heading mt-2">Ration & Stock Inventory</div>
             <a href="dashboard.php#inventory" class="nav-link-custom">

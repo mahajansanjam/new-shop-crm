@@ -166,6 +166,7 @@ $userRole = ucfirst($_SESSION['user_role'] ?? 'Admin');
                                 <div class="col-md-7">
                                     <label for="name" class="form-label-custom">Full Name <span class="required-star">*</span></label>
                                     <input type="text" class="form-control" id="name" name="name" 
+                                           value="<?= htmlspecialchars($_GET['name'] ?? '') ?>"
                                            placeholder="e.g. Suraj Sharma / Vikas Kumar" required>
                                 </div>
 
@@ -204,9 +205,21 @@ $userRole = ucfirst($_SESSION['user_role'] ?? 'Admin');
                                 </div>
 
                                 <div class="col-md-6">
-                                    <label for="id_proof_number" class="form-label-custom">Aadhaar Card / ID Proof</label>
-                                    <input type="text" class="form-control" id="id_proof_number" name="id_proof_number" 
-                                           placeholder="e.g. 1234 5678 9012 (Optional)">
+                                    <div class="d-flex justify-content-between align-items-center mb-1">
+                                        <label for="id_proof_number" class="form-label-custom mb-0">Aadhaar Card / ID Proof</label>
+                                        <button type="button" class="btn btn-sm btn-outline-danger rounded-pill px-2 py-0 fw-bold btn-launch-aadhaar-modal" style="font-size: 0.72rem;">
+                                            <i class="fa-solid fa-camera me-1"></i> Scan with Camera
+                                        </button>
+                                    </div>
+                                    <div class="input-group">
+                                        <span class="input-group-text bg-light text-muted"><i class="fa-solid fa-id-card"></i></span>
+                                        <input type="text" class="form-control" id="id_proof_number" name="id_proof_number" 
+                                               value="<?= htmlspecialchars($_GET['id_proof_number'] ?? $_GET['aadhaar'] ?? '') ?>"
+                                               placeholder="e.g. 1234 5678 9012 (Optional)">
+                                        <button type="button" class="btn btn-danger btn-launch-aadhaar-modal" title="Scan Aadhaar Live via Camera">
+                                            <i class="fa-solid fa-camera"></i>
+                                        </button>
+                                    </div>
                                 </div>
 
                                 <div class="col-md-6">
@@ -428,5 +441,6 @@ $userRole = ucfirst($_SESSION['user_role'] ?? 'Admin');
     });
 </script>
 
+<?php include_once __DIR__ . '/aadhaar_scanner_modal.php'; ?>
 </body>
 </html>

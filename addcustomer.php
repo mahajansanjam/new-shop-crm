@@ -162,7 +162,12 @@ $userRole = ucfirst($_SESSION['user_role'] ?? 'Admin');
 
                             <div class="row g-3">
                                 <div class="col-md-7">
-                                    <label for="name" class="form-label-custom">Customer Full Name <span class="required-star">*</span></label>
+                                    <div class="d-flex justify-content-between align-items-center mb-1">
+                                        <label for="name" class="form-label-custom mb-0">Customer Full Name <span class="required-star">*</span></label>
+                                        <button type="button" class="btn btn-sm btn-outline-danger rounded-pill px-2 py-0 fw-bold btn-launch-aadhaar-modal" style="font-size: 0.72rem;">
+                                            <i class="fa-solid fa-camera me-1"></i> Scan Aadhaar
+                                        </button>
+                                    </div>
                                     <div class="input-group">
                                         <select class="form-select border-end-0" style="max-width: 90px;" id="nameTitle" name="title">
                                             <option value="Sh.">Sh.</option>
@@ -172,6 +177,7 @@ $userRole = ucfirst($_SESSION['user_role'] ?? 'Admin');
                                             <option value="M/s">M/s</option>
                                         </select>
                                         <input type="text" class="form-control" id="name" name="name" 
+                                               value="<?= htmlspecialchars($_GET['name'] ?? '') ?>"
                                                placeholder="e.g. Ramesh Kumar Mahajan" required>
                                     </div>
                                 </div>
@@ -522,6 +528,7 @@ $userRole = ucfirst($_SESSION['user_role'] ?? 'Admin');
     });
 </script>
 
+<?php include_once __DIR__ . '/aadhaar_scanner_modal.php'; ?>
 </body>
 </html>
 
