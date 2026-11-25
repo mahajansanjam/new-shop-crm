@@ -380,8 +380,11 @@ if (isset($_SESSION['user_id'])) {
                     title: 'Verify Mobile Number 📱',
                     html: `
                         <p class="text-secondary small mb-1">A 6-digit registration code was dispatched to <b>${data.masked_phone}</b>.</p>
-                        <div class="p-3 my-2 bg-success-subtle text-success border border-success-subtle rounded-3 text-center">
-                            <small class="text-muted d-block mb-1">Your Registration OTP is:</small>
+                        <div class="p-3 my-2 bg-success-subtle text-success border border-success-subtle rounded-3 text-center" 
+                             style="cursor: pointer;" 
+                             onclick="const inp=document.getElementById('swalOtpInput'); if(inp){inp.value='${data.otp_code}'; inp.focus();} if(navigator.clipboard){navigator.clipboard.writeText('${data.otp_code}');}"
+                             title="Click to auto-fill code below">
+                            <small class="text-muted d-block mb-1">Your Registration OTP is (Click to Auto-Fill):</small>
                             <span class="fs-1 fw-bolder font-monospace text-success letter-spacing-2">${data.otp_code}</span>
                         </div>
                         <div class="mt-3">

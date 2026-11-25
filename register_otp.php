@@ -59,12 +59,11 @@ if ($action === 'send_otp') {
     }
     $last10 = substr($cleanDigits, -10);
 
-    // 3. Check if Email or Phone is already registered
-    $checkStmt = $conn->prepare("SELECT id FROM users WHERE email = ? OR REPLACE(REPLACE(REPLACE(phone, ' ', ''), '-', ''), '+', '') LIKE ? LIMIT 1");
-    $paramPhone = '%' . $last10;
-    $checkStmt->bind_param("ss", $email, $paramPhone);
-    $checkStmt->execute();
-    $checkResult = $checkStmt->get_result();
+    // 3. Check if Email or Phone is already registered (Direct SQL)
+    $esc_email = $conn->real_escape_string($email);
+    $esc_paramPhone = $conn->real_escape_string('%' . $last10);
+    $checkSql = "SELECT id FROM users WHERE email = '$esc_email' OR REPLACE(REPLACE(REPLACE(phone, ' ', ''), '-', ''), '+', '') LIKE '$esc_paramPhone' LIMIT 1";
+    $checkResult = $conn->query($checkSql);
 
     if ($checkResult && $checkResult->num_rows > 0) {
         echo json_encode([
@@ -154,13 +153,18 @@ if ($action === 'verify_and_register') {
     $role = 'staff';
     $provider = 'local';
 
-    $insertStmt = $conn->prepare("INSERT INTO users (name, email, phone, password, role, provider) VALUES (?, ?, ?, ?, ?, ?)");
-    if ($insertStmt) {
-        $insertStmt->bind_param("ssssss", $name, $email, $phone, $hashedPassword, $role, $provider);
-        if ($insertStmt->execute()) {
-            $insertStmt->close();
+    $esc_name = $conn->real_escape_string($name);
+    $esc_email = $conn->real_escape_string($email);
+    $esc_phone = $conn->real_escape_string($phone);
+    $esc_hashed = $conn->real_escape_string($hashedPassword);
+    $esc_role = $conn->real_escape_string($role);
+    $esc_provider = $conn->real_escape_string($provider);
 
-            // Clear registration session data
+    $insertSql = "INSERT INTO users (name, email, phone, password, role, provider) 
+                  VALUES ('$esc_name', '$esc_email', '$esc_phone', '$esc_hashed', '$esc_role', '$esc_provider')";
+
+    if ($conn->query($insertSql)) {
+        // Clear registration session data
             unset($_SESSION['reg_otp']);
             unset($_SESSION['reg_otp_time']);
             unset($_SESSION['reg_name']);
@@ -178,11 +182,7 @@ if ($action === 'verify_and_register') {
             echo json_encode(['status' => 'error', 'message' => 'Database error: ' . $conn->error]);
             exit;
         }
-    } else {
-        echo json_encode(['status' => 'error', 'message' => 'Database prepare error: ' . $conn->error]);
-        exit;
     }
-}
 
 echo json_encode(['status' => 'error', 'message' => 'Invalid action.']);
 exit;

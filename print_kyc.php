@@ -14,15 +14,16 @@ $code = trim($_GET['code'] ?? '');
 
 $record = null;
 if ($id > 0) {
-    $stmt = $conn->prepare("SELECT * FROM aadhaar_verifications WHERE id = ?");
-    $stmt->bind_param("i", $id);
-    $stmt->execute();
-    $record = $stmt->get_result()->fetch_assoc();
+    $res = $conn->query("SELECT * FROM aadhaar_verifications WHERE id = $id LIMIT 1");
+    if ($res && $res->num_rows > 0) {
+        $record = $res->fetch_assoc();
+    }
 } elseif (!empty($code)) {
-    $stmt = $conn->prepare("SELECT * FROM aadhaar_verifications WHERE verification_code = ?");
-    $stmt->bind_param("s", $code);
-    $stmt->execute();
-    $record = $stmt->get_result()->fetch_assoc();
+    $esc_code = $conn->real_escape_string($code);
+    $res = $conn->query("SELECT * FROM aadhaar_verifications WHERE verification_code = '$esc_code' LIMIT 1");
+    if ($res && $res->num_rows > 0) {
+        $record = $res->fetch_assoc();
+    }
 }
 
 if (!$record) {

@@ -50,52 +50,6 @@ $stmt->close();
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <!-- Master Custom Stylesheet -->
     <link rel="stylesheet" href="style.css">
-    <style>
-        .form-section-card {
-            background: #ffffff;
-            border: 1px solid #e2e8f0;
-            border-radius: 1.1rem;
-            padding: 1.75rem;
-            margin-bottom: 1.5rem;
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.02);
-            transition: all 0.2s ease;
-        }
-        .form-section-card:hover {
-            border-color: #cbd5e1;
-        }
-        .section-header-title {
-            font-size: 1.1rem;
-            font-weight: 800;
-            color: #0f172a;
-            margin-bottom: 0.25rem;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-        .section-icon-badge {
-            width: 36px;
-            height: 36px;
-            border-radius: 10px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.1rem;
-        }
-        .form-control:focus, .form-select:focus {
-            border-color: #16a34a !important;
-            box-shadow: 0 0 0 4px rgba(22, 163, 74, 0.12) !important;
-        }
-        .required-star {
-            color: #dc2626;
-            font-weight: bold;
-        }
-        .staff-summary-pill {
-            background: #f8fafc;
-            border: 1px solid #e2e8f0;
-            border-radius: 12px;
-            padding: 1rem 1.25rem;
-        }
-    </style>
 </head>
 <body>
 
@@ -119,7 +73,7 @@ $stmt->close();
 
             <div class="d-flex align-items-center gap-3">
                 <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-2 rounded-pill d-none d-sm-inline-flex align-items-center gap-2">
-                    <span class="spinner-grow spinner-grow-sm text-success" style="width: 8px; height: 8px;"></span>
+                    <span class="spinner-grow spinner-grow-sm text-success status-spinner-dot"></span>
                     <span class="fw-bold small">Mahajan Karyana: OPEN 🏪</span>
                 </span>
 
@@ -129,7 +83,7 @@ $stmt->close();
 
                 <div class="dropdown">
                     <button class="btn btn-light border-0 d-flex align-items-center gap-2 p-1 rounded-pill" type="button" data-bs-toggle="dropdown">
-                        <div class="rounded-circle bg-success text-white d-flex align-items-center justify-content-center fw-bold" style="width: 38px; height: 38px;">
+                        <div class="rounded-circle bg-success text-white d-flex align-items-center justify-content-center fw-bold user-avatar-circle">
                             <?= strtoupper(substr($userName, 0, 1)) ?>
                         </div>
                     </button>
@@ -186,7 +140,7 @@ $stmt->close();
                                 </div>
                                 <div>
                                     <span>Personal & Contact Information</span>
-                                    <small class="text-muted fw-normal d-block" style="font-size: 0.78rem;">Staff identity and contact details</small>
+                                    <small class="text-muted fw-normal d-block form-section-subtitle">Staff identity and contact details</small>
                                 </div>
                             </div>
                             <hr class="my-3 text-muted opacity-25">
@@ -205,7 +159,7 @@ $stmt->close();
                                         <input type="tel" class="form-control" id="phone" name="phone" 
                                                value="<?= htmlspecialchars($staff['phone']) ?>" required maxlength="15">
                                     </div>
-                                    <small class="text-muted" style="font-size: 0.72rem;">Used for order delivery calls</small>
+                                    <small class="text-muted form-field-hint">Used for order delivery calls</small>
                                 </div>
 
                                 <div class="col-md-6">
@@ -233,9 +187,20 @@ $stmt->close();
                                 </div>
 
                                 <div class="col-md-6">
-                                    <label for="id_proof_number" class="form-label-custom">Aadhaar Card / ID Proof</label>
-                                    <input type="text" class="form-control" id="id_proof_number" name="id_proof_number" 
-                                           value="<?= htmlspecialchars($staff['id_proof_number']) ?>" placeholder="e.g. 1234 5678 9012 (Optional)">
+                                    <div class="d-flex justify-content-between align-items-center mb-1">
+                                        <label for="id_proof_number" class="form-label-custom mb-0">Aadhaar Card / ID Proof</label>
+                                        <button type="button" class="btn btn-sm btn-outline-danger rounded-pill px-2 py-0 fw-bold btn-launch-aadhaar-modal btn-launch-aadhaar-pill">
+                                            <i class="fa-solid fa-camera me-1"></i> Scan with Camera
+                                        </button>
+                                    </div>
+                                    <div class="input-group">
+                                        <span class="input-group-text bg-light text-muted"><i class="fa-solid fa-id-card"></i></span>
+                                        <input type="text" class="form-control" id="id_proof_number" name="id_proof_number" 
+                                               value="<?= htmlspecialchars($staff['id_proof_number']) ?>" placeholder="e.g. 1234 5678 9012 (Optional)">
+                                        <button type="button" class="btn btn-danger btn-launch-aadhaar-modal" title="Scan Aadhaar Live via Camera">
+                                            <i class="fa-solid fa-camera"></i>
+                                        </button>
+                                    </div>
                                 </div>
 
                                 <div class="col-md-6">
@@ -254,7 +219,7 @@ $stmt->close();
                                 </div>
                                 <div>
                                     <span>Store Role & Work Schedule</span>
-                                    <small class="text-muted fw-normal d-block" style="font-size: 0.78rem;">Job assignment and duty hours</small>
+                                    <small class="text-muted fw-normal d-block form-section-subtitle">Job assignment and duty hours</small>
                                 </div>
                             </div>
                             <hr class="my-3 text-muted opacity-25">
@@ -291,7 +256,7 @@ $stmt->close();
                                 </div>
                                 <div>
                                     <span>Store Remarks & Notes</span>
-                                    <small class="text-muted fw-normal d-block" style="font-size: 0.78rem;">Internal background notes</small>
+                                    <small class="text-muted fw-normal d-block form-section-subtitle">Internal background notes</small>
                                 </div>
                             </div>
                             <hr class="my-3 text-muted opacity-25">
@@ -309,7 +274,7 @@ $stmt->close();
                         <!-- Current Staff Profile Summary -->
                         <div class="staff-summary-pill mb-3">
                             <div class="d-flex align-items-center gap-3">
-                                <div class="rounded-circle bg-success text-white d-flex align-items-center justify-content-center fw-bold fs-4" style="width: 50px; height: 50px;">
+                                <div class="rounded-circle bg-success text-white d-flex align-items-center justify-content-center fw-bold fs-4 staff-avatar-large">
                                     <?= strtoupper(substr($staff['name'], 0, 1)) ?>
                                 </div>
                                 <div>
@@ -328,7 +293,7 @@ $stmt->close();
                                 </div>
                                 <div>
                                     <span>Salary & Status</span>
-                                    <small class="text-muted fw-normal d-block" style="font-size: 0.78rem;">Payroll and duty status</small>
+                                    <small class="text-muted fw-normal d-block form-section-subtitle">Payroll and duty status</small>
                                 </div>
                             </div>
                             <hr class="my-3 text-muted opacity-25">
@@ -340,7 +305,7 @@ $stmt->close();
                                     <input type="number" step="100" min="0" class="form-control fw-bold fs-5 text-dark" 
                                            id="salary" name="salary" value="<?= htmlspecialchars($staff['salary']) ?>" required>
                                 </div>
-                                <small class="text-muted" style="font-size: 0.72rem;">Fixed monthly stipend or salary</small>
+                                <small class="text-muted form-field-hint">Fixed monthly stipend or salary</small>
                             </div>
 
                             <div class="mb-4">
@@ -473,5 +438,6 @@ $stmt->close();
     });
 </script>
 
+<?php include_once __DIR__ . '/aadhaar_scanner_modal.php'; ?>
 </body>
 </html>

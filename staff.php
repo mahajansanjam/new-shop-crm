@@ -74,67 +74,6 @@ $staffResult = $stmt->get_result();
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <!-- Master Custom Stylesheet -->
     <link rel="stylesheet" href="style.css">
-    <style>
-        .staff-avatar {
-            width: 44px;
-            height: 44px;
-            border-radius: 12px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-weight: 800;
-            font-size: 1.05rem;
-            flex-shrink: 0;
-            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
-        }
-        .badge-role-delivery {
-            background-color: #ffedd5;
-            color: #c2410c;
-            border: 1px solid #fed7aa;
-        }
-        .badge-role-helper {
-            background-color: #fef9c3;
-            color: #854d0e;
-            border: 1px solid #fef08a;
-        }
-        .badge-role-cashier {
-            background-color: #dcfce7;
-            color: #15803d;
-            border: 1px solid #bbf7d0;
-        }
-        .badge-role-inventory {
-            background-color: #e0e7ff;
-            color: #4338ca;
-            border: 1px solid #c7d2fe;
-        }
-        .badge-role-assistant {
-            background-color: #f1f5f9;
-            color: #475569;
-            border: 1px solid #e2e8f0;
-        }
-        .metric-icon-box {
-            width: 46px;
-            height: 46px;
-            border-radius: 12px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.25rem;
-        }
-        .modal-info-label {
-            font-size: 0.75rem;
-            text-transform: uppercase;
-            font-weight: 700;
-            color: #64748b;
-            letter-spacing: 0.05em;
-            margin-bottom: 2px;
-        }
-        .modal-info-value {
-            font-size: 0.95rem;
-            font-weight: 600;
-            color: #0f172a;
-        }
-    </style>
 </head>
 <body>
 

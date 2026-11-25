@@ -53,40 +53,36 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['password_logi
     } else {
         $cleanPhone = preg_replace('/[^0-9]/', '', $email);
         $searchParam = '%' . substr($cleanPhone, -10) . '%';
-        $stmt = $conn->prepare("SELECT id, name, email, phone, password, role FROM users WHERE email = ? OR phone LIKE ? LIMIT 1");
-        if ($stmt) {
-            $stmt->bind_param("ss", $email, $searchParam);
-            $stmt->execute();
-            $result = $stmt->get_result();
+        $esc_email = $conn->real_escape_string($email);
+        $esc_search = $conn->real_escape_string($searchParam);
 
-            if ($result && $result->num_rows === 1) {
-                $user = $result->fetch_assoc();
+        $sql = "SELECT id, name, email, phone, password, role FROM users WHERE email = '$esc_email' OR phone LIKE '$esc_search' LIMIT 1";
+        $result = $conn->query($sql);
 
-                // Validate password
-                $isPasswordCorrect = password_verify($password, $user['password']) || ($user['password'] === md5($password)) || ($user['password'] === $password);
+        if ($result && $result->num_rows === 1) {
+            $user = $result->fetch_assoc();
 
-                if ($isPasswordCorrect) {
-                    $_SESSION['user_id'] = $user['id'];
-                    $_SESSION['user_name'] = $user['name'];
-                    $_SESSION['user_email'] = $user['email'];
-                    $_SESSION['user_phone'] = $user['phone'];
-                    $_SESSION['user_role'] = $user['role'];
+            // Validate password
+            $isPasswordCorrect = password_verify($password, $user['password']) || ($user['password'] === md5($password)) || ($user['password'] === $password);
 
-                    if (!empty($_POST['remember'])) {
-                        setcookie('user_login', $email, time() + (86400 * 30), "/");
-                    }
+            if ($isPasswordCorrect) {
+                $_SESSION['user_id'] = $user['id'];
+                $_SESSION['user_name'] = $user['name'];
+                $_SESSION['user_email'] = $user['email'];
+                $_SESSION['user_phone'] = $user['phone'];
+                $_SESSION['user_role'] = $user['role'];
 
-                    header("Location: dashboard.php");
-                    exit;
-                } else {
-                    $error = "Invalid password. Please double-check and try again.";
+                if (!empty($_POST['remember'])) {
+                    setcookie('user_login', $email, time() + (86400 * 30), "/");
                 }
+
+                header("Location: dashboard.php");
+                exit;
             } else {
-                $error = "No account found with this email or mobile number.";
+                $error = "Invalid password. Please double-check and try again.";
             }
-            $stmt->close();
         } else {
-            $error = "Database query error: " . $conn->error;
+            $error = "No account found with this email or mobile number.";
         }
     }
 }
@@ -108,45 +104,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['password_logi
     <!-- SweetAlert2 -->
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <!-- Custom Stylesheet -->
-    <link rel="stylesheet" href="style.css">
-    <style>
-        .nav-tabs-login {
-            border: 1px solid #e2e8f0;
-            background: #f8fafc;
-            border-radius: 0.75rem;
-            padding: 4px;
-            display: flex;
-            gap: 4px;
-            margin-bottom: 1.5rem;
-        }
-        .nav-tabs-login .nav-link-login {
-            flex: 1;
-            text-align: center;
-            padding: 0.6rem 0.5rem;
-            font-size: 0.88rem;
-            font-weight: 700;
-            color: #64748b;
-            border-radius: 0.6rem;
-            border: none;
-            background: transparent;
-            cursor: pointer;
-            transition: all 0.2s ease;
-            text-decoration: none;
-        }
-        .nav-tabs-login .nav-link-login.active {
-            background: #ffffff;
-            color: #16a34a;
-            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
-        }
-        .otp-input-box {
-            font-size: 1.75rem;
-            letter-spacing: 0.45em;
-            text-align: center;
-            font-weight: 800;
-            color: #16a34a;
-            font-family: monospace;
-        }
-    </style>
+    <link rel="stylesheet" href="style.css?v=<?= filemtime(__DIR__ . '/style.css') ?>">
 </head>
 <body>
 
@@ -156,7 +114,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['password_logi
         <!-- Top Brand Header -->
         <div class="banner-content-top">
             <div class="brand-logo-container">
-                <div class="brand-icon-box" style="background: linear-gradient(135deg, #16a34a 0%, #15803d 100%);">
+                <div class="brand-icon-box brand-icon-gradient">
                     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/>
                         <line x1="3" y1="6" x2="21" y2="6"/>
@@ -182,7 +140,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['password_logi
             <!-- Feature Badges -->
             <div class="banner-badges-grid">
                 <div class="banner-badge-card">
-                    <div class="banner-badge-icon" style="background: linear-gradient(135deg, #16a34a 0%, #15803d 100%);">
+                    <div class="banner-badge-icon banner-icon-gradient">
                         <i class="fa-solid fa-mobile-screen-button"></i>
                     </div>
                     <div>
@@ -192,7 +150,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['password_logi
                 </div>
 
                 <div class="banner-badge-card">
-                    <div class="banner-badge-icon" style="background: linear-gradient(135deg, #16a34a 0%, #15803d 100%);">
+                    <div class="banner-badge-icon banner-icon-gradient">
                         <i class="fa-solid fa-book-bookmark"></i>
                     </div>
                     <div>
@@ -202,7 +160,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['password_logi
                 </div>
 
                 <div class="banner-badge-card">
-                    <div class="banner-badge-icon" style="background: linear-gradient(135deg, #16a34a 0%, #15803d 100%);">
+                    <div class="banner-badge-icon banner-icon-gradient">
                         <i class="fa-solid fa-boxes-stacked"></i>
                     </div>
                     <div>
@@ -235,7 +193,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['password_logi
             <!-- Mobile Brand Logo (Visible on Small Screens) -->
             <div class="d-lg-none mb-4">
                 <div class="brand-logo-container">
-                    <div class="brand-icon-box" style="background: linear-gradient(135deg, #16a34a 0%, #15803d 100%);">
+                    <div class="brand-icon-box brand-icon-gradient">
                         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/>
                             <line x1="3" y1="6" x2="21" y2="6"/>
@@ -287,14 +245,14 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['password_logi
                                        placeholder="e.g. 9876543210 or admin@shoping.com" required 
                                        value="<?= htmlspecialchars($_COOKIE['user_login'] ?? '+91 98765 43210') ?>">
                             </div>
-                            <small class="text-muted" style="font-size: 0.75rem;">A 6-digit OTP will be dispatched to this number.</small>
+                            <small class="text-muted form-field-hint">A 6-digit OTP will be dispatched to this number.</small>
                         </div>
 
                         <!-- Captcha Section -->
                         <div class="mb-3">
                             <div class="d-flex justify-content-between align-items-center mb-1">
                                 <label class="form-label-custom mb-0">Security Captcha</label>
-                                <span class="text-muted" style="font-size: 0.72rem;">Click code to refresh</span>
+                                <span class="text-muted form-field-hint">Click code to refresh</span>
                             </div>
                             <div class="captcha-box-card mb-2">
                                 <div class="captcha-img-holder" title="Click to refresh image" onclick="refreshCaptchaOtp()">
@@ -312,7 +270,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['password_logi
                         </div>
 
                         <!-- Submit Button -->
-                        <button type="submit" class="btn btn-submit-main" id="btnSendOtp" style="background: linear-gradient(135deg, #16a34a 0%, #15803d 100%);">
+                        <button type="submit" class="btn btn-submit-main btn-gradient-submit" id="btnSendOtp">
                             <span id="btnSendOtpText"><i class="fa-solid fa-paper-plane me-1"></i> Send OTP to Mobile</span>
                             <span id="btnSendOtpSpinner" class="spinner-border spinner-border-sm d-none" role="status"></span>
                         </button>
@@ -321,19 +279,36 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['password_logi
 
                 <!-- Step 2: Verify OTP View (Hidden initially) -->
                 <div id="otpStepVerify" class="d-none">
-                    <div class="p-3 bg-light rounded-3 border mb-3 text-center">
-                        <i class="fa-solid fa-shield-halved text-success fs-3 d-block mb-1"></i>
-                        <h6 class="fw-bold text-dark mb-1">Enter Verification Code</h6>
-                        <p class="text-muted small mb-0">
-                            OTP dispatched to <strong id="sentPhoneText" class="text-dark">+91 XXXXX X1234</strong>
-                        </p>
+                    <!-- Inline OTP Display Card (No blocking modal, No blur!) -->
+                    <div class="p-3 bg-success-subtle border border-success-subtle rounded-3 mb-3 text-center shadow-sm">
+                        <div class="d-flex align-items-center justify-content-between mb-2">
+                            <span class="badge bg-success text-white px-2 py-1"><i class="fa-solid fa-circle-check me-1"></i> OTP Sent!</span>
+                            <small class="text-muted">Sent to: <strong id="sentPhoneText" class="text-dark">+91 XXXXX X1234</strong></small>
+                        </div>
+                        <div class="py-1">
+                            <small class="text-muted d-block mb-1 form-section-subtitle">Your 6-Digit OTP Code (Auto-Filled Below):</small>
+                            <div class="d-flex align-items-center justify-content-center gap-2">
+                                <span class="fs-1 fw-bolder font-monospace text-success otp-code-display" id="inlineOtpValue">------</span>
+                                <button type="button" class="btn btn-sm btn-success rounded-pill px-3 shadow-sm py-1 fw-bold" id="btnCopyInlineOtp">
+                                    <i class="fa-regular fa-copy me-1"></i> Copy
+                                </button>
+                            </div>
+                        </div>
+                        <small class="text-success fw-bold d-block mt-1 form-field-hint">
+                            <i class="fa-solid fa-arrow-down me-1"></i> Code neeche box me auto-fill kar diya gaya hai!
+                        </small>
                     </div>
 
                     <form id="otpVerifyForm">
                         <div class="mb-3">
-                            <label for="otpCodeInput" class="form-label-custom text-center d-block">6-Digit OTP Code</label>
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <label for="otpCodeInput" class="form-label-custom mb-0">6-Digit OTP Code</label>
+                                <button type="button" class="btn btn-sm btn-outline-success rounded-pill px-2 py-0 fw-semibold btn-launch-aadhaar-pill" id="btnManualPasteOtp" title="Paste OTP from clipboard">
+                                    <i class="fa-regular fa-paste me-1"></i> Paste Code
+                                </button>
+                            </div>
                             <div class="input-box-wrapper">
-                                <input type="text" class="form-control otp-input-box" id="otpCodeInput" name="otp" 
+                                <input type="text" class="form-control otp-input-box text-center font-monospace fw-bold fs-4" id="otpCodeInput" name="otp" 
                                        placeholder="••••••" maxlength="6" required autocomplete="one-time-code">
                             </div>
                         </div>
@@ -345,7 +320,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['password_logi
                         </div>
 
                         <!-- Verify Button -->
-                        <button type="submit" class="btn btn-submit-main" id="btnVerifyOtp" style="background: linear-gradient(135deg, #16a34a 0%, #15803d 100%);">
+                        <button type="submit" class="btn btn-submit-main btn-gradient-submit" id="btnVerifyOtp">
                             <span id="btnVerifyText"><i class="fa-solid fa-circle-check me-1"></i> Verify OTP & Sign In</span>
                             <span id="btnVerifySpinner" class="spinner-border spinner-border-sm d-none" role="status"></span>
                         </button>
@@ -397,7 +372,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['password_logi
                     <div class="mb-3">
                         <div class="d-flex justify-content-between align-items-center mb-1">
                             <label class="form-label-custom mb-0">Security Captcha</label>
-                            <span class="text-muted" style="font-size: 0.72rem;">Click code to refresh</span>
+                            <span class="text-muted form-field-hint">Click code to refresh</span>
                         </div>
                         <div class="captcha-box-card mb-2">
                             <div class="captcha-img-holder" title="Click to refresh image" onclick="refreshCaptchaPass()">
@@ -421,7 +396,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['password_logi
                     </div>
 
                     <!-- Submit Button -->
-                    <button type="submit" class="btn btn-submit-main" id="submitPassBtn" style="background: linear-gradient(135deg, #16a34a 0%, #15803d 100%);">
+                    <button type="submit" class="btn btn-submit-main btn-gradient-submit" id="submitPassBtn">
                         <span id="btnPassText"><i class="fa-solid fa-right-to-bracket me-1"></i> Sign In with Password</span>
                         <span id="btnPassSpinner" class="spinner-border spinner-border-sm d-none" role="status"></span>
                     </button>
@@ -544,25 +519,51 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['password_logi
             if (data.status === 'success') {
                 // Show verification step
                 document.getElementById('sentPhoneText').innerText = data.masked_phone;
+                document.getElementById('inlineOtpValue').innerText = data.otp_code;
                 document.getElementById('otpStepSend').classList.add('d-none');
                 document.getElementById('otpStepVerify').classList.remove('d-none');
-                document.getElementById('otpCodeInput').value = '';
-                document.getElementById('otpCodeInput').focus();
+
+                window.lastReceivedOtp = String(data.otp_code);
+
+                // Auto-fill OTP directly into input field
+                const otpInput = document.getElementById('otpCodeInput');
+                if (otpInput) {
+                    otpInput.value = data.otp_code;
+                }
 
                 startCountdownTimer(60);
 
-                // Show SweetAlert with OTP Code for instant local verification
-                Swal.fire({
+                window.lastReceivedOtp = String(data.otp_code);
+
+                // 1. Also copy to clipboard silently
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(data.otp_code).catch(() => {});
+                }
+
+                // 2. Put cursor & focus directly in the input box ("wahan click rakh diya")
+                function placeCursorInOtp() {
+                    const inp = document.getElementById('otpCodeInput');
+                    if (inp) {
+                        inp.focus();
+                        const len = inp.value.length;
+                        inp.setSelectionRange(len, len);
+                    }
+                }
+                placeCursorInOtp();
+                setTimeout(placeCursorInOtp, 80);
+                setTimeout(placeCursorInOtp, 250);
+
+                // 3. Show non-blocking toast (NO blur, NO modal blocking screen!)
+                const Toast = Swal.mixin({
+                    toast: true,
+                    position: 'top-end',
+                    showConfirmButton: false,
+                    timer: 3500,
+                    timerProgressBar: true
+                });
+                Toast.fire({
                     icon: 'success',
-                    title: 'OTP Sent Successfully! 📱',
-                    html: `<p class="mb-1 text-secondary">A 6-digit verification code was sent to <b>${data.masked_phone}</b>.</p>
-                           <div class="p-3 my-3 bg-success-subtle border border-success-subtle rounded-3 text-center">
-                               <small class="text-muted d-block mb-1">Your 6-Digit OTP Code is:</small>
-                               <span class="fs-1 fw-bolder font-monospace text-success letter-spacing-2">${data.otp_code}</span>
-                           </div>
-                           <small class="text-muted">Enter this code below to log into your account.</small>`,
-                    confirmButtonText: '<i class="fa-solid fa-shield-halved me-1"></i> Enter Code',
-                    confirmButtonColor: '#16a34a'
+                    title: 'OTP: ' + data.otp_code + ' Auto-Filled in Login! ✨'
                 });
             } else if (data.status === 'not_found') {
                 Swal.fire({
@@ -598,6 +599,71 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['password_logi
             refreshCaptchaOtp();
         });
     });
+
+    // Inline Copy button handler on OTP display card
+    const btnCopyInline = document.getElementById('btnCopyInlineOtp');
+    if (btnCopyInline) {
+        btnCopyInline.addEventListener('click', function () {
+            const code = window.lastReceivedOtp || document.getElementById('inlineOtpValue').innerText.trim();
+            if (code && code !== '------') {
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(code).catch(() => {});
+                }
+                const inp = document.getElementById('otpCodeInput');
+                if (inp) {
+                    inp.value = code;
+                    inp.focus();
+                }
+                const Toast = Swal.mixin({
+                    toast: true,
+                    position: 'top-end',
+                    showConfirmButton: false,
+                    timer: 1800
+                });
+                Toast.fire({ icon: 'success', title: 'OTP Copied & Filled! ✅' });
+            }
+        });
+    }
+
+    // Paste button handler on OTP verify form
+    const btnManualPaste = document.getElementById('btnManualPasteOtp');
+    if (btnManualPaste) {
+        btnManualPaste.addEventListener('click', async function () {
+            let pastedText = '';
+            try {
+                if (navigator.clipboard && navigator.clipboard.readText) {
+                    pastedText = await navigator.clipboard.readText();
+                }
+            } catch (err) {}
+
+            const cleanOtp = (pastedText ? pastedText.replace(/\D/g, '').slice(0, 6) : '') || window.lastReceivedOtp || '';
+            if (cleanOtp) {
+                const inp = document.getElementById('otpCodeInput');
+                if (inp) {
+                    inp.value = cleanOtp;
+                    inp.focus();
+                }
+                const Toast = Swal.mixin({
+                    toast: true,
+                    position: 'top-end',
+                    showConfirmButton: false,
+                    timer: 1800,
+                    timerProgressBar: false
+                });
+                Toast.fire({
+                    icon: 'success',
+                    title: 'OTP Pasted! ✅'
+                });
+            } else {
+                Swal.fire({
+                    icon: 'info',
+                    title: 'Clipboard Empty',
+                    text: 'Koi 6-digit OTP clipboard me nahi mila. Kripya pehle code copy karein.',
+                    confirmButtonColor: '#16a34a'
+                });
+            }
+        });
+    }
 
     // 6. Verify OTP Handler
     document.getElementById('otpVerifyForm').addEventListener('submit', function (e) {

@@ -105,31 +105,39 @@ if ($action === 'save_verification') {
         }
     }
 
-    // Insert into aadhaar_verifications table
-    $stmt = $conn->prepare("INSERT INTO aadhaar_verifications 
-        (verification_code, aadhaar_number, masked_aadhaar, person_name, dob, gender, address, status, confidence_score, verhoeff_valid, verification_mode, card_photo) 
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
-
     $status = ($verhoeff_valid === 1) ? 'VERIFIED' : 'SUSPICIOUS_CHECKSUM_FAILED';
     $stored_photo = $photo_path ?? $card_photo;
 
-    $stmt->bind_param(
-        "ssssssssiiss",
-        $verification_code,
-        $aadhaar_number,
-        $masked_aadhaar,
-        $person_name,
-        $dob,
-        $gender,
-        $address,
-        $status,
-        $confidence_score,
-        $verhoeff_valid,
-        $verification_mode,
-        $stored_photo
-    );
+    // Direct clean SQL without stmt or prepare
+    $esc_code = $conn->real_escape_string($verification_code);
+    $esc_num = $conn->real_escape_string($aadhaar_number);
+    $esc_masked = $conn->real_escape_string($masked_aadhaar);
+    $esc_name = $conn->real_escape_string($person_name);
+    $esc_dob = $conn->real_escape_string($dob);
+    $esc_gender = $conn->real_escape_string($gender);
+    $esc_address = $conn->real_escape_string($address);
+    $esc_status = $conn->real_escape_string($status);
+    $esc_mode = $conn->real_escape_string($verification_mode);
+    $esc_photo = $conn->real_escape_string($stored_photo ?? '');
 
-    if ($stmt->execute()) {
+    $sql = "INSERT INTO aadhaar_verifications 
+        (verification_code, aadhaar_number, masked_aadhaar, person_name, dob, gender, address, status, confidence_score, verhoeff_valid, verification_mode, card_photo) 
+        VALUES (
+            '$esc_code',
+            '$esc_num',
+            '$esc_masked',
+            '$esc_name',
+            '$esc_dob',
+            '$esc_gender',
+            '$esc_address',
+            '$esc_status',
+            $confidence_score,
+            $verhoeff_valid,
+            '$esc_mode',
+            '$esc_photo'
+        )";
+
+    if ($conn->query($sql)) {
         $insertId = $conn->insert_id;
         echo json_encode([
             'status' => 'success',

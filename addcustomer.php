@@ -29,46 +29,6 @@ $userRole = ucfirst($_SESSION['user_role'] ?? 'Admin');
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <!-- Master Custom Stylesheet -->
     <link rel="stylesheet" href="style.css">
-    <style>
-        .form-section-card {
-            background: #ffffff;
-            border: 1px solid #e2e8f0;
-            border-radius: 1.1rem;
-            padding: 1.75rem;
-            margin-bottom: 1.5rem;
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.02);
-            transition: all 0.2s ease;
-        }
-        .form-section-card:hover {
-            border-color: #cbd5e1;
-        }
-        .section-header-title {
-            font-size: 1.1rem;
-            font-weight: 800;
-            color: #0f172a;
-            margin-bottom: 0.25rem;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-        .section-icon-badge {
-            width: 36px;
-            height: 36px;
-            border-radius: 10px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.1rem;
-        }
-        .form-control:focus, .form-select:focus {
-            border-color: #16a34a !important;
-            box-shadow: 0 0 0 4px rgba(22, 163, 74, 0.12) !important;
-        }
-        .required-star {
-            color: #dc2626;
-            font-weight: bold;
-        }
-    </style>
 </head>
 <body>
 
@@ -92,7 +52,7 @@ $userRole = ucfirst($_SESSION['user_role'] ?? 'Admin');
 
             <div class="d-flex align-items-center gap-3">
                 <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-2 rounded-pill d-none d-sm-inline-flex align-items-center gap-2">
-                    <span class="spinner-grow spinner-grow-sm text-success" style="width: 8px; height: 8px;"></span>
+                    <span class="spinner-grow spinner-grow-sm text-success status-spinner-dot"></span>
                     <span class="fw-bold small">Mahajan Karyana: OPEN 🏪</span>
                 </span>
 
@@ -102,7 +62,7 @@ $userRole = ucfirst($_SESSION['user_role'] ?? 'Admin');
 
                 <div class="dropdown">
                     <button class="btn btn-light border-0 d-flex align-items-center gap-2 p-1 rounded-pill" type="button" data-bs-toggle="dropdown">
-                        <div class="rounded-circle bg-success text-white d-flex align-items-center justify-content-center fw-bold" style="width: 38px; height: 38px;">
+                        <div class="rounded-circle bg-success text-white d-flex align-items-center justify-content-center fw-bold user-avatar-circle">
                             <?= strtoupper(substr($userName, 0, 1)) ?>
                         </div>
                     </button>
@@ -155,7 +115,7 @@ $userRole = ucfirst($_SESSION['user_role'] ?? 'Admin');
                                 </div>
                                 <div>
                                     <span>Personal & Contact Information</span>
-                                    <small class="text-muted fw-normal d-block" style="font-size: 0.78rem;">Customer identification and mobile numbers</small>
+                                    <small class="text-muted fw-normal d-block form-section-subtitle">Customer identification and mobile numbers</small>
                                 </div>
                             </div>
                             <hr class="my-3 text-muted opacity-25">
@@ -164,12 +124,12 @@ $userRole = ucfirst($_SESSION['user_role'] ?? 'Admin');
                                 <div class="col-md-7">
                                     <div class="d-flex justify-content-between align-items-center mb-1">
                                         <label for="name" class="form-label-custom mb-0">Customer Full Name <span class="required-star">*</span></label>
-                                        <button type="button" class="btn btn-sm btn-outline-danger rounded-pill px-2 py-0 fw-bold btn-launch-aadhaar-modal" style="font-size: 0.72rem;">
+                                        <button type="button" class="btn btn-sm btn-outline-danger rounded-pill px-2 py-0 fw-bold btn-launch-aadhaar-modal btn-launch-aadhaar-pill">
                                             <i class="fa-solid fa-camera me-1"></i> Scan Aadhaar
                                         </button>
                                     </div>
                                     <div class="input-group">
-                                        <select class="form-select border-end-0" style="max-width: 90px;" id="nameTitle" name="title">
+                                        <select class="form-select border-end-0 input-title-select" id="nameTitle" name="title">
                                             <option value="Sh.">Sh.</option>
                                             <option value="Smt.">Smt.</option>
                                             <option value="Mr.">Mr.</option>
@@ -189,7 +149,7 @@ $userRole = ucfirst($_SESSION['user_role'] ?? 'Admin');
                                         <input type="tel" class="form-control" id="phone" name="phone" 
                                                placeholder="98765 43210" required maxlength="15">
                                     </div>
-                                    <small class="text-muted" style="font-size: 0.72rem;">Used for OTP, Billing SMS & WhatsApp alerts</small>
+                                    <small class="text-muted form-field-hint">Used for OTP, Billing SMS & WhatsApp alerts</small>
                                 </div>
 
                                 <div class="col-md-6">
@@ -204,7 +164,7 @@ $userRole = ucfirst($_SESSION['user_role'] ?? 'Admin');
                                 <div class="col-md-6">
                                     <label for="email" class="form-label-custom">
                                         Email Address 
-                                        <span class="badge bg-success-subtle text-success fw-normal ms-1" style="font-size: 0.7rem;">Sends Mailtrap Welcome Email 📬</span>
+                                        <span class="badge bg-success-subtle text-success fw-normal ms-1 form-badge-email">Sends Mailtrap Welcome Email 📬</span>
                                     </label>
                                     <div class="input-group">
                                         <span class="input-group-text bg-light text-muted border-end-0"><i class="fa-solid fa-envelope"></i></span>
@@ -223,7 +183,7 @@ $userRole = ucfirst($_SESSION['user_role'] ?? 'Admin');
                                 </div>
                                 <div>
                                     <span>Delivery Address & Location</span>
-                                    <small class="text-muted fw-normal d-block" style="font-size: 0.78rem;">Home delivery location & neighborhood landmark</small>
+                                    <small class="text-muted fw-normal d-block form-section-subtitle">Home delivery location & neighborhood landmark</small>
                                 </div>
                             </div>
                             <hr class="my-3 text-muted opacity-25">
@@ -263,7 +223,7 @@ $userRole = ucfirst($_SESSION['user_role'] ?? 'Admin');
                                 </div>
                                 <div>
                                     <span>Monthly Ration & Delivery Preferences</span>
-                                    <small class="text-muted fw-normal d-block" style="font-size: 0.78rem;">Family grocery requirements and scheduled delivery day</small>
+                                    <small class="text-muted fw-normal d-block form-section-subtitle">Family grocery requirements and scheduled delivery day</small>
                                 </div>
                             </div>
                             <hr class="my-3 text-muted opacity-25">
@@ -273,7 +233,7 @@ $userRole = ucfirst($_SESSION['user_role'] ?? 'Admin');
                                     <label for="ration_preferences" class="form-label-custom">Preferred Grocery / Ration Items</label>
                                     <textarea class="form-control" id="ration_preferences" name="ration_preferences" rows="2" 
                                               placeholder="e.g. Aashirvaad Atta 10kg, Fortune Mustard Oil 5L, Basmati Rice 5kg, Tata Salt, Madhur Sugar 5kg"></textarea>
-                                    <small class="text-muted" style="font-size: 0.72rem;">Helps prepare monthly ration packs in advance.</small>
+                                    <small class="text-muted form-field-hint">Helps prepare monthly ration packs in advance.</small>
                                 </div>
 
                                 <div class="col-md-6">
@@ -306,7 +266,7 @@ $userRole = ucfirst($_SESSION['user_role'] ?? 'Admin');
                                 </div>
                                 <div>
                                     <span>Khata Book (खाता बुक)</span>
-                                    <small class="text-muted fw-normal d-block" style="font-size: 0.78rem;">Credit & balance terms</small>
+                                    <small class="text-muted fw-normal d-block form-section-subtitle">Credit & balance terms</small>
                                 </div>
                             </div>
                             <hr class="my-3 text-muted opacity-25">
@@ -330,7 +290,7 @@ $userRole = ucfirst($_SESSION['user_role'] ?? 'Admin');
                                     <input type="number" step="100" class="form-control fw-bold text-dark" id="credit_limit" name="credit_limit" 
                                            value="5000.00" placeholder="5000.00">
                                 </div>
-                                <small class="text-muted" style="font-size: 0.72rem;">Maximum allowed pending udhar</small>
+                                <small class="text-muted form-field-hint">Maximum allowed pending udhar</small>
                             </div>
 
                             <!-- Opening Balance -->
@@ -341,7 +301,7 @@ $userRole = ucfirst($_SESSION['user_role'] ?? 'Admin');
                                     <input type="number" step="0.5" class="form-control fw-bold text-danger" id="opening_balance" name="opening_balance" 
                                            value="0.00" placeholder="0.00">
                                 </div>
-                                <small class="text-muted" style="font-size: 0.72rem;">Enter previous balance if transferring khata</small>
+                                <small class="text-muted form-field-hint">Enter previous balance if transferring khata</small>
                             </div>
 
                             <!-- Customer Tag -->
@@ -365,7 +325,10 @@ $userRole = ucfirst($_SESSION['user_role'] ?? 'Admin');
                             </div>
 
                             <!-- Submit Button -->
-                            <button type="submit" class="btn btn-submit-main py-3 w-100" id="btnSaveCustomer" style="background: linear-gradient(135deg, #16a34a 0%, #15803d 100%);">
+                            <button type="submit" class="btn btn-submit-main btn-gradient-submit py-3 w-100" id="btnSaveCustomer">
+                                <span id="btnSaveText"><i class="fa-solid fa-circle-check me-1"></i> Save Customer & Open Khata</span>
+                                <span id="btnSaveSpinner" class="spinner-border spinner-border-sm d-none" role="status"></span>
+                            </button>
                                 <span id="btnSaveText"><i class="fa-solid fa-circle-check me-1"></i> Save Customer & Open Khata</span>
                                 <span id="btnSaveSpinner" class="spinner-border spinner-border-sm d-none" role="status"></span>
                             </button>
@@ -444,7 +407,7 @@ $userRole = ucfirst($_SESSION['user_role'] ?? 'Admin');
                             <i class="fa-solid fa-envelope-circle-check fs-4 text-success"></i>
                             <div>
                                 <strong class="d-block">Welcome Email Delivered! 📬</strong>
-                                <span class="text-muted" style="font-size: 0.73rem;">Sent to <b>${data.email}</b> via Mailtrap Inbox.</span>
+                                <span class="text-muted mailtrap-hint-notice">Sent to <b>${data.email}</b> via Mailtrap Inbox.</span>
                             </div>
                         </div>
                     `;
@@ -454,7 +417,7 @@ $userRole = ucfirst($_SESSION['user_role'] ?? 'Admin');
                             <i class="fa-solid fa-triangle-exclamation fs-4 text-warning"></i>
                             <div>
                                 <strong class="d-block">Mailtrap Setup Pending</strong>
-                                <span class="text-muted" style="font-size: 0.73rem;">Add your Mailtrap username & password in <a href="test_mail.php" target="_blank" class="text-success fw-bold">Mailtrap Settings</a>.</span>
+                                <span class="text-muted mailtrap-hint-notice">Add your Mailtrap username & password in <a href="test_mail.php" target="_blank" class="text-success fw-bold">Mailtrap Settings</a>.</span>
                             </div>
                         </div>
                     `;

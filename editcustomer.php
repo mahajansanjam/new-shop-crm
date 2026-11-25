@@ -48,38 +48,6 @@ $stmt->close();
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <!-- Master Custom Stylesheet -->
     <link rel="stylesheet" href="style.css">
-    <style>
-        .form-section-card {
-            background: #ffffff;
-            border: 1px solid #e2e8f0;
-            border-radius: 1.1rem;
-            padding: 1.75rem;
-            margin-bottom: 1.5rem;
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.02);
-        }
-        .section-header-title {
-            font-size: 1.1rem;
-            font-weight: 800;
-            color: #0f172a;
-            margin-bottom: 0.25rem;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-        .section-icon-badge {
-            width: 36px;
-            height: 36px;
-            border-radius: 10px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.1rem;
-        }
-        .form-control:focus, .form-select:focus {
-            border-color: #16a34a !important;
-            box-shadow: 0 0 0 4px rgba(22, 163, 74, 0.12) !important;
-        }
-    </style>
 </head>
 <body>
 
@@ -150,7 +118,12 @@ $stmt->close();
 
                             <div class="row g-3">
                                 <div class="col-md-7">
-                                    <label for="name" class="form-label-custom">Customer Full Name</label>
+                                    <div class="d-flex justify-content-between align-items-center mb-1">
+                                        <label for="name" class="form-label-custom mb-0">Customer Full Name <span class="required-star">*</span></label>
+                                        <button type="button" class="btn btn-sm btn-outline-danger rounded-pill px-2 py-0 fw-bold btn-launch-aadhaar-modal btn-launch-aadhaar-pill">
+                                            <i class="fa-solid fa-camera me-1"></i> Scan Aadhaar
+                                        </button>
+                                    </div>
                                     <input type="text" class="form-control" id="name" name="name" 
                                            value="<?= htmlspecialchars($customer['name']) ?>" required>
                                 </div>
@@ -295,7 +268,7 @@ $stmt->close();
                                 </select>
                             </div>
 
-                            <button type="submit" class="btn btn-submit-main py-3 w-100" id="btnUpdateCustomer" style="background: linear-gradient(135deg, #16a34a 0%, #15803d 100%);">
+                            <button type="submit" class="btn btn-submit-main btn-gradient-submit py-3 w-100" id="btnUpdateCustomer">
                                 <span id="btnUpdateText"><i class="fa-solid fa-circle-check me-1"></i> Update Customer Profile</span>
                                 <span id="btnUpdateSpinner" class="spinner-border spinner-border-sm d-none" role="status"></span>
                             </button>
@@ -367,6 +340,7 @@ $stmt->close();
     });
 </script>
 
+<?php include_once __DIR__ . '/aadhaar_scanner_modal.php'; ?>
 </body>
 </html>
 

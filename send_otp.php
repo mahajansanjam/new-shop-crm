@@ -35,17 +35,17 @@ if (empty($phoneInput)) {
 $cleanDigits = preg_replace('/[^0-9]/', '', $phoneInput);
 $last10 = (strlen($cleanDigits) >= 10) ? substr($cleanDigits, -10) : $cleanDigits;
 
-// Search user in database flexibly (matches email, exact phone, or stripped phone)
-$stmt = $conn->prepare("SELECT id, name, email, phone FROM users WHERE 
-    email = ? 
-    OR phone = ? 
-    OR REPLACE(REPLACE(REPLACE(phone, ' ', ''), '-', ''), '+', '') LIKE ? 
-    LIMIT 1");
+// Direct SQL query (No prepare, No stmt)
+$esc_phone = $conn->real_escape_string($phoneInput);
+$esc_clean = $conn->real_escape_string('%' . $last10);
 
-$cleanParam = '%' . $last10;
-$stmt->bind_param("sss", $phoneInput, $phoneInput, $cleanParam);
-$stmt->execute();
-$result = $stmt->get_result();
+$query = "SELECT id, name, email, phone FROM users WHERE 
+    email = '$esc_phone' 
+    OR phone = '$esc_phone' 
+    OR REPLACE(REPLACE(REPLACE(phone, ' ', ''), '-', ''), '+', '') LIKE '$esc_clean' 
+    LIMIT 1";
+
+$result = $conn->query($query);
 
 if (!$result || $result->num_rows === 0) {
     echo json_encode([
@@ -69,10 +69,9 @@ $_SESSION['login_otp_time'] = time();
 $_SESSION['login_otp_user_id'] = $userId;
 $_SESSION['login_otp_phone'] = $userPhone;
 
-// Save to database with 5-minute expiry
-$updateStmt = $conn->prepare("UPDATE users SET otp_code = ?, otp_expiry = DATE_ADD(NOW(), INTERVAL 5 MINUTE) WHERE id = ?");
-$updateStmt->bind_param("si", $otp, $userId);
-$updateStmt->execute();
+// Direct SQL Update (No prepare, No stmt)
+$esc_otp = $conn->real_escape_string($otp);
+$conn->query("UPDATE users SET otp_code = '$esc_otp', otp_expiry = DATE_ADD(NOW(), INTERVAL 15 MINUTE) WHERE id = " . intval($userId));
 
 // 4. SMS Gateway Function Hook (Fast2SMS / Twilio)
 /*
